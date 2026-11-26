@@ -1,0 +1,9 @@
+{
+  "name": "gitbook-plugin-seenical",
+  "version": "1.0.0",
+  "description": "Publication credits, localized article footers and sitemaps for Seenical sites.",
+  "main": "index.js",
+  "engines": { "gitbook": ">=3.0.0" },
+  "dependencies": { "sitemap": "2.2.0" },
+  "license": "Apache-2.0"
+}
