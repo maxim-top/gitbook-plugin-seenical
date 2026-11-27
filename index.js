@@ -62,7 +62,12 @@ function addCredit() {
   for (const url of pages.get(langCode(this))) {
     const file = this.output.resolve(!url || url.endsWith('/') ? url + 'index.html' : url);
     const html = fs.readFileSync(file, 'utf8');
-    const branded = html.replace(/<a href="https:\/\/www\.gitbook\.com"[^>]*class="gitbook-link"[^>]*>\s*[^<]*<\/a>/,
+    // tbfed-pagefooter appends its own credit after the site's configured copyright.
+    const withoutFooterCredit = html.replace(
+      /(<footer class="page-footer"><span class="copyright">)([\s\S]*?)(<\/span><span class="footer-modification">)/g,
+      (_, start, copyright, end) => start + copyright.replace(/(?: all right reserved(?:，|&#xff0c;|&#65292;))?powered by Gitbook$/i, '') + end
+    );
+    const branded = withoutFooterCredit.replace(/<a href="https:\/\/www\.gitbook\.com"[^>]*class="gitbook-link"[^>]*>\s*[^<]*<\/a>/,
       '<a href="https://seenical.ai" target="_blank" rel="noopener noreferrer" class="gitbook-link">' + label + '</a>');
     if (html !== branded) fs.writeFileSync(file, branded);
   }

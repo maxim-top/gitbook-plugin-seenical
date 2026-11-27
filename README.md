@@ -1,6 +1,6 @@
 # Seenical GitBook plugin
 
-Use `seenical@1.0.0` in a GitBook 3.2.3 website. The plugin reads `pluginsConfig.seenical` from the book and its language overrides.
+Use `seenical@1.0.1` in a GitBook 3.2.3 website. The plugin reads `pluginsConfig.seenical` from the book and its language overrides.
 
 | Setting | Use |
 | --- | --- |
