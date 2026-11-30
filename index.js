@@ -49,7 +49,7 @@ function addFooter(page) {
       additions.push('![](' + image + ')');
     }
   }
-  const { friendship_links, friendship_links_position = 'homepage', friendship_links_prefix = '**友情链接：**' } = config;
+  const { friendship_links, friendship_links_position = 'homepage', friendship_links_prefix = { 'zh-hant': '**友情連結：**', ja: '**関連リンク：**' }[this.config.values.language] || '**友情链接：**' } = config;
   if (friendship_links && (friendship_links_position !== 'homepage' || this.output.toURL(page.path) === './')) {
     additions.push(friendship_links_prefix + friendship_links);
   }
@@ -79,7 +79,8 @@ function recordPage(page) {
 
 function finalizeHtml() {
   if (this.output.name !== 'website') return;
-  const label = this.config.values.language === 'en' ? 'Published with Seenical' : '本文档由 Seenical 发布';
+  const labels = { 'zh-hant': '本文件由 Seenical 發布', en: 'Published with Seenical', ja: 'Seenical で公開' };
+  const label = labels[this.config.values.language] || '本文档由 Seenical 发布';
   const rules = this.config.get('pluginsConfig.seenical.replacements', []).map(rule => ({
     pattern: rule.regex ? new RegExp(rule.origin, 'g') : rule.origin,
     replacement: rule.replacement

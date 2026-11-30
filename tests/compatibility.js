@@ -26,7 +26,7 @@ function book(root, language, settings) {
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'seenical-plugin-test-'));
 try {
-  for (const language of ['zh-hans', 'en']) {
+  for (const language of ['zh-hans', 'zh-hant', 'en', 'ja']) {
     const directory = path.join(root, language);
     fs.mkdirSync(directory);
     const settings = {
@@ -45,13 +45,19 @@ try {
       assert.strictEqual(output.includes('Page note'), article);
       assert.strictEqual(output.includes('Read more'), article);
       assert.strictEqual(output.includes('![](../assets/contact.png)'), article);
-      const prefix = language === 'en' ? 'Partners: ' : '**友情链接：**';
+      const prefix = { en: 'Partners: ', 'zh-hant': '**友情連結：**', ja: '**関連リンク：**' }[language] || '**友情链接：**';
       assert.strictEqual(output.includes(prefix + settings.friendship_links), !article || language === 'en');
       assert.strictEqual(output.includes('zz.bdstatic.com/linksubmit/push.js'), language !== 'en');
       if (article) assert(output.indexOf('Page note') < output.indexOf('<footer>'));
     }
     assert(!hooks['page:before'].call(context, { path: 'wiki/short.md', content: 'Short' }).content.includes('Read more'));
 
+    const creditFile = path.join(directory, 'credit.html');
+    fs.writeFileSync(creditFile, '<a href="https://www.gitbook.com" class="gitbook-link">GitBook</a>');
+    hooks['finish:before'].call(context);
+    const credit = { en: 'Published with Seenical', ja: 'Seenical で公開', 'zh-hant': '本文件由 Seenical 發布', 'zh-hans': '本文档由 Seenical 发布' };
+    assert(fs.readFileSync(creditFile, 'utf8').includes(credit[language]));
+    fs.unlinkSync(creditFile);
     const file = path.join(directory, 'extra.html');
     const input = '<img src="pic.png@50p" alt="chart"> WORD WORD A1 A2 ' +
       '"gitbook":{"version":"3.2.3","time":"2026-11-27T12:34:56.000Z"}';
@@ -62,11 +68,11 @@ try {
   }
 
   hooks['finish:before'].call(book(root, 'zh-hans', { replacements: [{ origin: 'WORD', replacement: 'root' }] }));
-  for (const language of ['zh-hans', 'en']) {
+  for (const language of ['zh-hans', 'zh-hant', 'en', 'ja']) {
     assert(fs.readFileSync(path.join(root, language, 'extra.html'), 'utf8').includes('local root B1 B2'));
   }
 } finally {
-  for (const language of ['zh-hans', 'en']) {
+  for (const language of ['zh-hans', 'zh-hant', 'en', 'ja']) {
     const directory = path.join(root, language);
     const file = path.join(directory, 'extra.html');
     if (fs.existsSync(file)) fs.unlinkSync(file);
